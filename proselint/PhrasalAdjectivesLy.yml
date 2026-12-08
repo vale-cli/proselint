@@ -9,4 +9,4 @@ append: true
 raw:
 - (?!(?<=(?:^|[ ,.!?:;\r\n-])["“][^"“”]*)[^"“”]*["”](?=[ ,.!?:;\r\n-]|$)|(?<=(?:^|[ ,.!?:;\r\n-])'[^'\n]*)[^'\n]*'(?=[ ,.!?:;\r\n-]|$))
 tokens:
-- (?<=\s)[^\s-]+ly-
+- (?<=\s)(?!(?:ally|anomaly|assembly|belly|bully|butterfly|daily|early|family|fly|friendly|holy|hourly|jelly|lonely|monopoly|monthly|nightly|only|poly|quarterly|rally|reply|silly|supply|ugly|weekly|yearly)-)[^\s-]+ly-

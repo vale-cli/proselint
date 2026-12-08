@@ -12,4 +12,4 @@ exceptions:
 - (?i)had had
 - (?i)that that
 tokens:
-- (?<![A-Za-z'-])([\pL\pN_]+(?:\s+[\pL\pN_]+){0,3})(\s+\1)+(?![A-Za-z'-])
+- (?<![\pL\pN'-])([\pL\pN_]+(?:\s+[\pL\pN_]+){0,3})(\s+\1)+(?![\pL\pN'-])

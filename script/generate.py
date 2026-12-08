@@ -150,6 +150,64 @@ LEVELS = {
 }
 
 # ---------------------------------------------------------------------------
+# Departures
+#
+# Where the style leaves proselint on purpose, because the check reports
+# ordinary technical prose. compare.py reads `departs` to tell these apart
+# from a real disagreement.
+
+# A preference, not a mistake: straight quotes are normal in Markdown.
+LEVELS["CurlyQuotes"] = "warning"
+
+# Entries left out, by check path. `resume` is the verb, and the usual US
+# spelling of the noun; `todo` is the noun in "todo list".
+DROPPED = {
+    "typography.diacritical_marks": {"resume"},
+    "annotations.misc": {"todo"},
+}
+
+# Words that end in "ly" without being an -ly adverb, so "supply-chain"
+# keeps its hyphen.
+NOT_ADVERBS = [
+    "ally", "anomaly", "assembly", "belly", "bully", "butterfly", "daily",
+    "early", "family", "fly", "friendly", "holy", "hourly", "jelly",
+    "lonely", "monopoly", "monthly", "nightly", "only", "poly", "quarterly",
+    "rally", "reply", "silly", "supply", "ugly", "weekly", "yearly",
+]
+
+# Pattern edits, by rule. A repeat can't start or end inside a number, so
+# "M.2 2280" isn't "2 2".
+EDITS = {
+    "PhrasalAdjectivesLy": [
+        (r"(?<=\s)", rf"(?<=\s)(?!(?:{'|'.join(NOT_ADVERBS)})-)"),
+    ],
+    "LexicalIllusions": [
+        (r"(?<![A-Za-z'-])", r"(?<![\pL\pN'-])"),
+        (r"(?![A-Za-z'-])", r"(?![\pL\pN'-])"),
+    ],
+}
+
+
+def edit(name: str, token: str) -> str:
+    for old, new in EDITS.get(name, []):
+        if old not in token:
+            sys.exit(f"{name}: {old} is gone; update EDITS")
+        token = token.replace(old, new)
+    return token
+
+
+def departs(path: str, text: str, before: str, after: str) -> bool:
+    """Whether the style leaves out a proselint finding on purpose."""
+    text = text.strip()
+    if text in DROPPED.get(path, ()):
+        return True
+    if path == "lexical_illusions":
+        return before.isalnum() or after.isalnum()
+    if path == "misc.phrasal_adjectives.ly":
+        return text.lower().removesuffix("-") in NOT_ADVERBS
+    return False
+
+# ---------------------------------------------------------------------------
 # Quotes
 #
 # proselint drops a finding that starts inside a quotation: an opening quote
@@ -371,10 +429,12 @@ def existence(name: str, group: list[dict]) -> dict:
             items, padding = list(spec.items), spec.padding
         exceptions += getattr(spec, "exceptions", ())
         for item in items:
+            if item in DROPPED.get(unit["path"], ()):
+                continue
             item = lookbehind(item, unit["offset"])
             if unit["fancy"]:
                 item = unicode_words(item)
-            token = keep_spaces(pad(item, padding))
+            token = edit(name, keep_spaces(pad(item, padding)))
             # An item listed twice is reported twice.
             (repeats if token in tokens else tokens).append(token)
 
@@ -401,6 +461,8 @@ def substitution(name: str, group: list[dict]) -> dict:
     padding = first["spec"].padding
     for unit in group:
         for key, value in unit["spec"].items.items():
+            if key in DROPPED.get(unit["path"], ()):
+                continue
             key = keep_spaces(pad(lookbehind(key, unit["offset"]), padding))
             if "|" in key:
                 key = f"(?:{key})"
@@ -447,6 +509,13 @@ def script(name: str, text: str, body: str) -> dict:
 def consistency(name: str, unit: dict) -> dict:
     """Report whichever spelling of a pair the document uses less."""
     flag = "(?i)" if unit["insensitive"] else ""
+    # Whole words, so "analyse" isn't found in "analyses".
+    whole = unit["path"] == "spelling.consistency"
+
+    def find(i: int) -> str:
+        term = rf'"\\b" + pair[{i}] + "\\b"' if whole else f"pair[{i}]"
+        return f'text.re_find("{flag}" + {term}, scope, -1)'
+
     pairs = json.dumps([list(p) for p in unit["spec"].term_pairs], ensure_ascii=False)
     parts = unit["message"].split("{}")
     if len(parts) == 3:
@@ -461,8 +530,8 @@ pairs := {pairs}
 
 matches := []
 for pair in pairs {{
-  a := text.re_find("{flag}" + pair[0], scope, -1)
-  b := text.re_find("{flag}" + pair[1], scope, -1)
+  a := {find(0)}
+  b := {find(1)}
   if is_undefined(a) || is_undefined(b) {{
     continue
   }}

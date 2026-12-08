@@ -11,8 +11,8 @@ script: |
 
   matches := []
   for pair in pairs {
-    a := text.re_find("(?i)" + pair[0], scope, -1)
-    b := text.re_find("(?i)" + pair[1], scope, -1)
+    a := text.re_find("(?i)" + "\\b" + pair[0] + "\\b", scope, -1)
+    b := text.re_find("(?i)" + "\\b" + pair[1] + "\\b", scope, -1)
     if is_undefined(a) || is_undefined(b) {
       continue
     }

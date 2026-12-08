@@ -2,7 +2,7 @@
 extends: existence
 message: Use curly quotes “”, not straight quotes "".
 link: https://github.com/amperser/proselint
-level: error
+level: warning
 ignorecase: true
 nonword: true
 tokens:

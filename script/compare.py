@@ -26,7 +26,7 @@ from proselint.config import DEFAULT, Config
 from proselint.registry import CheckRegistry
 from proselint.tools import LintFile
 
-from generate import NAMES
+from generate import NAMES, departs
 
 HERE = Path(__file__).parent
 PATHS = {
@@ -46,11 +46,20 @@ def squash(text: str) -> str:
     return " ".join(text.split()).lower()
 
 
-def original(path: Path) -> tuple[list[tuple], LintFile]:
+def original(path: Path) -> tuple[list[tuple], int, LintFile]:
+    """proselint's findings, less the ones the style leaves out on purpose."""
     lint = LintFile(path)
-    found = []
-    for result in lint.lint(CONFIG):
+    found, departed = [], 0
+    results = lint.lint(CONFIG)
+    # proselint reads the file when it lints.
+    text = lint.content
+    for result in results:
         start, end = result.check_result.span
+        path_ = result.check_result.check_path
+        before, after = text[max(start - 1, 0) : start], text[end : end + 1]
+        if departs(path_, text[start:end], before, after):
+            departed += 1
+            continue
         found.append(
             (
                 result.pos[0],
@@ -59,7 +68,7 @@ def original(path: Path) -> tuple[list[tuple], LintFile]:
                 squash(lint.content[start:end]),
             )
         )
-    return found, lint
+    return found, departed, lint
 
 
 def offset(lint: LintFile, line: int, col: int) -> int:
@@ -136,7 +145,7 @@ def main() -> None:
 
         for source, file in zip(sources, files):
             lines = file.read_text().splitlines()
-            found, lint = original(file)
+            found, departed, lint = original(file)
             want = Counter(found)
             raw = {}
             for line, col, path, text in ours.get(file, []):
@@ -173,6 +182,7 @@ def main() -> None:
             total["wrapped"] += len(wrapped)
             total["inside"] += len(inside)
             total["quoted"] += len(quoted)
+            total["departed"] += departed
 
             if bad or verbose:
                 try:
@@ -184,7 +194,7 @@ def main() -> None:
                     f" {sum(want.values())}, vale {sum(got.values())},"
                     f" missing {len(missing)}, extra {len(extra)},"
                     f" wrapped {len(wrapped)}, inside a word {len(inside)},"
-                    f" quoted {len(quoted)}"
+                    f" quoted {len(quoted)}, departed {departed}"
                 )
             for sign, items in (("-", missing), ("+", extra)):
                 for line, col, path, text in items:
@@ -201,7 +211,8 @@ def main() -> None:
         f"{len(sources)} files: proselint {total['proselint']}, vale"
         f" {total['vale']}, missing {total['missing']}, extra"
         f" {total['extra']}, wrapped {total['wrapped']}, inside a word"
-        f" {total['inside']}, quoted {total['quoted']}"
+        f" {total['inside']}, quoted {total['quoted']}, departed"
+        f" {total['departed']}"
     )
     sys.exit(1 if failed else 0)
 

@@ -160,6 +160,14 @@ and column, except:
 - `proselint` stops after 1,000 findings. The style does not.
 - Where a list entry is a pattern, `proselint` prints `None` as the preferred
   form. The style prints the form.
+- Some checks report ordinary technical prose, and the style leaves those
+  findings out: `resume` for `Diacritical`, lowercase `todo` for
+  `Annotations`, a repeat that starts or ends inside a number for
+  `LexicalIllusions` (`M.2 2280`), common words ending in "ly" that aren't
+  adverbs for `PhrasalAdjectivesLy` (`supply-chain`), and a spelling inside a
+  longer word for `Spelling` (`analyse` in `analyses`). `CurlyQuotes` is a
+  `warning`. `DROPPED`, `NOT_ADVERBS`, and `EDITS` in `script/generate.py`
+  list them, and `script/compare.py` counts them as departed.
 
 ## Development
 
