@@ -10,7 +10,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - run: zip -r proselint.zip proselint -x "*.DS_Store"
+      # The vocabulary travels with the style: the words here are real ones
+      # the dictionary does not have.
+      - run: |
+          mkdir -p pkg/proselint/styles
+          cp -R proselint pkg/proselint/styles/proselint
+          cp -R config pkg/proselint/styles/config
+          cd pkg && zip -r ../proselint.zip proselint -x "*.DS_Store"
 
       - name: Upload style to release
         uses: svenstaro/upload-release-action@v2

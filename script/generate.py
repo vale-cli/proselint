@@ -159,6 +159,9 @@ LEVELS = {
 # A preference, not a mistake: straight quotes are normal in Markdown.
 LEVELS["CurlyQuotes"] = "warning"
 
+# Replacements proselint misspells.
+FIXED = {"contigency": "contingency"}
+
 # Entries left out, by check path. `resume` is the verb, and the usual US
 # spelling of the noun; `todo` is the noun in "todo list".
 DROPPED = {
@@ -511,6 +514,7 @@ def substitution(name: str, group: list[dict]) -> dict:
             key = keep_spaces(pad(lookbehind(key, unit["offset"]), padding))
             if "|" in key:
                 key = f"(?:{key})"
+            value = FIXED.get(value, value)
             swap[key + QUOTED] = value.replace("|", r"\|")
 
     rule = base(name, "substitution", message(first["message"], replace=True))
