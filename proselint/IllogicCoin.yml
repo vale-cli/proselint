@@ -9,4 +9,4 @@ append: true
 raw:
 - (?!(?<=(?:^|[ ,.!?:;\r\n-])["“][^"“”]*)[^"“”]*["”](?=[ ,.!?:;\r\n-]|$)|(?<=(?:^|[ ,.!?:;\r\n-])'[^'\n]*)[^'\n]*'(?=[ ,.!?:;\r\n-]|$))
 tokens:
-- to coin a phrase from
+- to coin a phrase from\b

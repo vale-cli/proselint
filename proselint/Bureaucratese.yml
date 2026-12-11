@@ -9,4 +9,4 @@ append: true
 raw:
 - (?!(?<=(?:^|[ ,.!?:;\r\n-])["“][^"“”]*)[^"“”]*["”](?=[ ,.!?:;\r\n-]|$)|(?<=(?:^|[ ,.!?:;\r\n-])'[^'\n]*)[^'\n]*'(?=[ ,.!?:;\r\n-]|$))
 tokens:
-- meets?[ ]with[ ]your[ ]approval
+- meets?[ ]with[ ]your[ ]approval\b

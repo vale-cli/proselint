@@ -45,7 +45,6 @@
 ../edges.txt:27:1:proselint.Annotations:Annotation left in text.
 ../edges.txt:29:9:proselint.CorporateSpeak:Minimize your use of corporate catchphrases like 'circle back around'.
 ../edges.txt:29:28:proselint.ClichesGarner:'at the end of the day' is a cliché
-../edges.txt:29:28:proselint.CorporateSpeak:Minimize your use of corporate catchphrases like 'at the end of the day'.
 ../edges.txt:29:51:proselint.Cliches:'in a nutshell' is a cliché
 ../edges.txt:32:28:proselint.PhrasalAdjectivesLy:No hyphen is necessary in phrasal adjectives with an adverb ending in -ly, unless the -ly adverb is part of a longer phrase.
 ../edges.txt:32:54:proselint.CurlyQuotes:Use curly quotes “”, not straight quotes "".

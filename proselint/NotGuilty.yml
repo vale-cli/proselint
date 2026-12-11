@@ -9,4 +9,4 @@ append: true
 raw:
 - (?!(?<=(?:^|[ ,.!?:;\r\n-])["“][^"“”]*)[^"“”]*["”](?=[ ,.!?:;\r\n-]|$)|(?<=(?:^|[ ,.!?:;\r\n-])'[^'\n]*)[^'\n]*'(?=[ ,.!?:;\r\n-]|$))
 tokens:
-- not[ ]guilty[ ]beyond[ ](a[ ]|any[ ])?reasonable[ ]doubt
+- not[ ]guilty[ ]beyond[ ](a[ ]|any[ ])?reasonable[ ]doubt\b

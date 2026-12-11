@@ -9,4 +9,4 @@ append: true
 raw:
 - (?!(?<=(?:^|[ ,.!?:;\r\n-])["“][^"“”]*)[^"“”]*["”](?=[ ,.!?:;\r\n-]|$)|(?<=(?:^|[ ,.!?:;\r\n-])'[^'\n]*)[^'\n]*'(?=[ ,.!?:;\r\n-]|$))
 tokens:
-- In[ ]recent[ ]years,[ ]an[ ]increasing[ ]number[ ]of[ ][a-zA-Z]{3,}sts[ ]have
+- In[ ]recent[ ]years,[ ]an[ ]increasing[ ]number[ ]of[ ][a-zA-Z]{3,}sts[ ]have\b

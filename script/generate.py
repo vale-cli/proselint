@@ -164,6 +164,31 @@ LEVELS["CurlyQuotes"] = "warning"
 DROPPED = {
     "typography.diacritical_marks": {"resume"},
     "annotations.misc": {"todo"},
+    # proselint lists these phrases under more than one check and reports
+    # each once per check. One rule keeps each: the more specific one.
+    "archaism": {
+        "enclosed herewith", "enclosed please find", "completely obsolescent",
+    },
+    "cliches.misc.gnu_diction": {
+        "enclosed herewith", "pursuant to your request",
+        "easier said than done", "par for the course",
+        "conspicuous by its absence",
+    },
+    "cliches.misc.garner": {
+        "between a rock and a hard place", "crystal clear",
+        "gilding the lily", "horns of a dilemma", "last but not least",
+        "moment of truth", "thick as thieves",
+    },
+    "industrial_language.corporate_speak": {
+        "back to the drawing board", "par for the course",
+        "at the end of the day",
+    },
+}
+
+# Items a check lists twice, which proselint then reports twice. The style
+# reports each once.
+ONCE = {
+    "industrial_language.chatspeak": {"AFK"},
 }
 
 # Words that end in "ly" without being an -ly adverb, so "supply-chain"
@@ -411,6 +436,19 @@ def split(rule: dict, key: str) -> list[dict]:
     ]
 
 
+GAP = r"(?!\s*\n\s*\n)\s+"
+
+
+def bound(token: str) -> str:
+    """Close an item that ends on a letter, a digit, or an underscore."""
+    return token + r"\b" if re.search(r"(?<!\\)\w$", token) else token
+
+
+def gap(token: str) -> str:
+    """Let the space between two words cross a line break, not a blank line."""
+    return re.sub(r"(?<=\w)\\s\+(?=\w)", lambda _: GAP, token)
+
+
 def strip_guard(key: str) -> str:
     return key.removesuffix(QUOTED)
 
@@ -434,14 +472,21 @@ def existence(name: str, group: list[dict]) -> dict:
             item = lookbehind(item, unit["offset"])
             if unit["fancy"]:
                 item = unicode_words(item)
-            token = edit(name, keep_spaces(pad(item, padding)))
-            # An item listed twice is reported twice.
-            (repeats if token in tokens else tokens).append(token)
+            token = gap(edit(name, keep_spaces(pad(item, padding))))
+            # An item listed twice is reported twice, unless ONCE names it.
+            if token not in tokens:
+                tokens.append(token)
+            elif item not in ONCE.get(unit["path"], ()):
+                repeats.append(token)
 
     rule = base(name, "existence", message(first["message"]))
     rule["ignorecase"] = first["insensitive"]
     if padding not in WORDS:
         rule["nonword"] = True
+        # proselint leaves these open, so "from whence" matches inside
+        # "from whenceforth". An item that ends on a word ends there.
+        tokens = [bound(t) for t in tokens]
+        repeats = [bound(t) for t in repeats]
     if not first["quotes"]:
         rule["append"] = True
         rule["raw"] = [QUOTED]

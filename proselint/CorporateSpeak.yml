@@ -8,8 +8,6 @@ append: true
 raw:
 - (?!(?<=(?:^|[ ,.!?:;\r\n-])["“][^"“”]*)[^"“”]*["”](?=[ ,.!?:;\r\n-]|$)|(?<=(?:^|[ ,.!?:;\r\n-])'[^'\n]*)[^'\n]*'(?=[ ,.!?:;\r\n-]|$))
 tokens:
-- at the end of the day
-- back to the drawing board
 - hit the ground running
 - get the ball rolling
 - low-hanging fruit
@@ -21,7 +19,6 @@ tokens:
 - ping me
 - i don't have the bandwidth
 - no brainer
-- par for the course
 - bang for your buck
 - synergy
 - move the goal post

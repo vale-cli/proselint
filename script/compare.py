@@ -26,7 +26,7 @@ from proselint.config import DEFAULT, Config
 from proselint.registry import CheckRegistry
 from proselint.tools import LintFile
 
-from generate import NAMES, departs
+from generate import NAMES, ONCE, departs
 
 HERE = Path(__file__).parent
 PATHS = {
@@ -60,14 +60,17 @@ def original(path: Path) -> tuple[list[tuple], int, LintFile]:
         if departs(path_, text[start:end], before, after):
             departed += 1
             continue
-        found.append(
-            (
-                result.pos[0],
-                result.pos[1],
-                result.check_result.check_path,
-                squash(lint.content[start:end]),
-            )
+        finding = (
+            result.pos[0],
+            result.pos[1],
+            result.check_result.check_path,
+            squash(lint.content[start:end]),
         )
+        # An item a check lists twice: the style reports it once.
+        if finding in found and text[start:end] in ONCE.get(path_, ()):
+            departed += 1
+            continue
+        found.append(finding)
     return found, departed, lint
 
 
